@@ -34,7 +34,8 @@ on an iOS simulator. Each run writes a JSON results file, and `tool/assert_marke
 markers of every kind landed on the right test (for the device runs, also that the native screenshot
 arrived). The results files are kept as workflow artifacts.
 
-On pushes to `main`, the Android and iOS jobs also run the example a second time with
+On `main`, for pushes and for the weekly run (`weekly.yml`, also when started by hand), the Android and
+iOS jobs also run the example a second time with
 `--exclude-tags demo-failure` and upload that run with `qf` 0.3.0 (`--platform android` or `ios`) to the
 public project at
 [reports.qualflare.com/p/qualflare-flutter](https://reports.qualflare.com/p/qualflare-flutter/launches).

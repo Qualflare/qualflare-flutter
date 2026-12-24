@@ -5,9 +5,27 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  # weekly.yml calls this file, on its schedule or when started by hand.
+  workflow_call:
+    inputs:
+      newest_flutter:
+        description: Use the newest stable Flutter instead of the pinned one
+        type: boolean
+        default: false
+    secrets:
+      QF_TOKEN:
+        required: false
 
 permissions:
   contents: read
+
+# CI on pushes and pull requests uses this Flutter, so a new Flutter release
+# cannot turn it red. weekly.yml asks for the newest stable instead: a release
+# that breaks the build or a check shows there first. Raise the number in the
+# pull request that adapts to a newer release, or once a weekly run on it is
+# green.
+env:
+  CI_FLUTTER_VERSION: ${{ case(inputs.newest_flutter == true, '', '3.50.4') }}
 
 jobs:
   test:
@@ -19,6 +37,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: ${{ env.CI_FLUTTER_VERSION }}
       - run: flutter pub get
       - run: dart format --output=none --set-exit-if-changed .
       - run: flutter analyze --fatal-infos
@@ -41,6 +60,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: ${{ env.CI_FLUTTER_VERSION }}
       - name: Run the example widget tests
         working-directory: example
         run: |
@@ -60,7 +80,7 @@ jobs:
   example-android:
     name: Example (Android emulator)
     env:
-      DOGFOOD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      DOGFOOD: ${{ github.ref == 'refs/heads/main' && contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -73,6 +93,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: ${{ env.CI_FLUTTER_VERSION }}
       - run: flutter pub get
         working-directory: example
       - uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
@@ -131,7 +152,7 @@ jobs:
   example-ios:
     name: Example (iOS simulator)
     env:
-      DOGFOOD: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+      DOGFOOD: ${{ github.ref == 'refs/heads/main' && contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) }}
     runs-on: macos-15
     timeout-minutes: 90
     steps:
@@ -139,6 +160,7 @@ jobs:
       - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
         with:
           channel: stable
+          flutter-version: ${{ env.CI_FLUTTER_VERSION }}
       - run: flutter pub get
         working-directory: example
       - name: Boot the newest iPhone simulator
