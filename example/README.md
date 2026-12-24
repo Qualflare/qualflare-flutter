@@ -36,9 +36,9 @@ arrived). The results files are kept as workflow artifacts.
 
 On `main`, for pushes and for the weekly run (`weekly.yml`, also when started by hand), the Android and
 iOS jobs also run the example a second time with
-`--exclude-tags demo-failure` and upload that run with `qf` 0.3.0 (`--platform android` or `ios`) to the
-public project at
+`--exclude-tags demo-failure` and upload that run with the newest `qf` (`--platform android` or `ios`)
+to the public project at
 [reports.qualflare.com/p/qualflare-flutter](https://reports.qualflare.com/p/qualflare-flutter/launches).
 `tool/assert-launch-landed.py` then checks that a new launch appeared. The test that fails on purpose
 carries the `demo-failure` tag (declared in `dart_test.yaml`), so the uploaded launches contain only
-passing and retried tests.
+passing and retried tests. A fork skips the upload: it has no token for the project.
