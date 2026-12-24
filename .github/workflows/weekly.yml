@@ -11,6 +11,7 @@ name: Weekly
 #
 # Started by hand it does the same. On a branch other than main it skips the
 # dogfood steps: that is the way to try a fix on a new Flutter before merging.
+# A fork skips them on every branch: it has no upload token.
 
 on:
   schedule:

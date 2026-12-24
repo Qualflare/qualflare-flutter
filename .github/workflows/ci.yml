@@ -80,7 +80,10 @@ jobs:
   example-android:
     name: Example (Android emulator)
     env:
-      DOGFOOD: ${{ github.ref == 'refs/heads/main' && contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) }}
+      # Not in a fork: it has no upload token, so the dogfood steps would fail.
+      # If the repository moves to another owner, change the name here: the
+      # upload would be skipped and the run would stay green.
+      DOGFOOD: ${{ github.repository_owner == 'Qualflare' && github.ref == 'refs/heads/main' && contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -152,7 +155,10 @@ jobs:
   example-ios:
     name: Example (iOS simulator)
     env:
-      DOGFOOD: ${{ github.ref == 'refs/heads/main' && contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) }}
+      # Not in a fork: it has no upload token, so the dogfood steps would fail.
+      # If the repository moves to another owner, change the name here: the
+      # upload would be skipped and the run would stay green.
+      DOGFOOD: ${{ github.repository_owner == 'Qualflare' && github.ref == 'refs/heads/main' && contains(fromJSON('["push", "schedule", "workflow_dispatch"]'), github.event_name) }}
     runs-on: macos-15
     timeout-minutes: 90
     steps:
