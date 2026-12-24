@@ -96,7 +96,7 @@ jobs:
         run: |
           npm install -g @qualflare/cli
           qf version
-      - name: Record the project's run count before uploading
+      - name: Record the project's newest public launch before uploading
         id: runs_before
         if: env.DOGFOOD == 'true'
         run: echo "count=$(python3 example/tool/assert-launch-landed.py qualflare-flutter --print)" >> "$GITHUB_OUTPUT"
@@ -173,7 +173,7 @@ jobs:
         run: |
           npm install -g @qualflare/cli
           qf version
-      - name: Record the project's run count before uploading
+      - name: Record the project's newest public launch before uploading
         id: runs_before
         if: env.DOGFOOD == 'true'
         run: echo "count=$(python3 example/tool/assert-launch-landed.py qualflare-flutter --print)" >> "$GITHUB_OUTPUT"

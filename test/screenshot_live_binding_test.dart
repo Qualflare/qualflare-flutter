@@ -1,3 +1,6 @@
+// Flutter 3.50 deprecates this library for package:material_ui, which needs
+// Flutter 3.44 or later. This package supports 3.24, so the import stays.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';

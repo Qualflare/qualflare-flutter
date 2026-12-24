@@ -2,6 +2,9 @@ import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
+// Flutter 3.50 deprecates this library for package:material_ui, which needs
+// Flutter 3.44 or later. This package supports 3.24, so the import stays.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qualflare_flutter/qualflare_flutter.dart';
