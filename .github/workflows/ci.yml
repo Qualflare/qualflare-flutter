@@ -173,15 +173,29 @@ jobs:
           xcrun simctl boot "$udid"
           xcrun simctl bootstatus "$udid" -b
           echo "SIM_UDID=$udid" >> "$GITHUB_ENV"
+      # `flutter test` sometimes hangs here after the Xcode build. The script
+      # stops a try at TEST_TIME_LIMIT seconds (default 1200), or as soon as the
+      # app has run for two minutes with no result from the tool. It logs what
+      # was still running and tries again, up to four tries within twice the
+      # limit. A test failure still passes the step; it fails only when no try
+      # finishes. timeout-minutes is the backstop for the script itself. `exec`,
+      # so that a cancel reaches the script and it can stop what it started;
+      # nothing may follow it in the block.
       - name: Run the example integration test
-        timeout-minutes: 70
+        timeout-minutes: 45
         working-directory: example
-        run: flutter test integration_test/checkout_test.dart -d "$SIM_UDID" --file-reporter json:../results-ios.json || true
+        run: |
+          exec tool/run_with_hang_limit.sh \
+            flutter test integration_test/checkout_test.dart -d "$SIM_UDID" --file-reporter json:../results-ios.json
       - name: Run the example again for the dogfood upload, without the deliberate failure
         if: env.DOGFOOD == 'true'
-        timeout-minutes: 70
+        timeout-minutes: 25
         working-directory: example
-        run: flutter test integration_test/checkout_test.dart -d "$SIM_UDID" --exclude-tags demo-failure --file-reporter json:../dogfood-ios.json || true
+        env:
+          TEST_TIME_LIMIT: 600
+        run: |
+          exec tool/run_with_hang_limit.sh \
+            flutter test integration_test/checkout_test.dart -d "$SIM_UDID" --exclude-tags demo-failure --file-reporter json:../dogfood-ios.json
       - name: Markers of every kind landed on the right tests, native screenshot included
         run: |
           set -euo pipefail
