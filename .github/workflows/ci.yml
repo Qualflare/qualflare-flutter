@@ -246,3 +246,9 @@ jobs:
           name: results-ios
           path: results-ios.json
           if-no-files-found: error
+
+  component-list:
+    # The same list that a release needs, so that a problem shows here and not on release day.
+    uses: Qualflare/.github/.github/workflows/component-list.yml@0b12a76e8c9d3de9339f2edd3c358d55a85375bc # 2026-12-25
+    with:
+      ecosystem: pub
